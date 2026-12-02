@@ -122,7 +122,7 @@ public class SwipeRoot extends FrameLayout {
             case MotionEvent.ACTION_MOVE:
                 if (mode == MODE_NONE) {
                     float mx = ev.getX() - downX, my = ev.getY() - downY;
-                    if (Math.hypot(mx, my) > slop) cancelLongPress();
+                    if (Math.hypot(mx, my) > slop) cancelHomeLongPress();
                     maybeStartDrag(ev);
                 }
                 if (mode == MODE_DRAG && getHeight() > 0) {
@@ -131,7 +131,7 @@ public class SwipeRoot extends FrameLayout {
                 }
                 return true;
             case MotionEvent.ACTION_UP:
-                cancelLongPress();
+                cancelHomeLongPress();
                 if (mode == MODE_DRAG) {
                     vt.computeCurrentVelocity(1000);
                     float vy = vt.getYVelocity();
@@ -151,7 +151,7 @@ public class SwipeRoot extends FrameLayout {
                 recycleTracker();
                 return true;
             case MotionEvent.ACTION_CANCEL:
-                cancelLongPress();
+                cancelHomeLongPress();
                 if (mode == MODE_DRAG) animateTo(progress >= 0.5f ? 1f : 0f);
                 mode = MODE_NONE;
                 recycleTracker();
@@ -170,7 +170,7 @@ public class SwipeRoot extends FrameLayout {
             if (dy < 0) { beginDrag(ev.getY()); return true; }
             if (host != null && host.notifSwipeEnabled()) {
                 mode = MODE_NOTIF;
-                cancelLongPress();
+                cancelHomeLongPress();
                 if (getParent() != null) getParent().requestDisallowInterceptTouchEvent(true);
                 return true;
             }
@@ -187,11 +187,11 @@ public class SwipeRoot extends FrameLayout {
         mode = MODE_DRAG;
         dragStartY = y;
         dragBase = progress;
-        cancelLongPress();
+        cancelHomeLongPress();
         if (getParent() != null) getParent().requestDisallowInterceptTouchEvent(true);
     }
 
-    private void cancelLongPress() {
+    private void cancelHomeLongPress() {
         longPressArmed = false;
         removeCallbacks(longPress);
     }
@@ -253,7 +253,7 @@ public class SwipeRoot extends FrameLayout {
     @Override
     protected void onDetachedFromWindow() {
         cancelAnim();
-        cancelLongPress();
+        cancelHomeLongPress();
         super.onDetachedFromWindow();
     }
 }
